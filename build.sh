@@ -13,7 +13,7 @@ mkdir -p "$app/Contents/MacOS" "$ext/Contents/MacOS"
 python3 - "$app" "$ext" "$root" "$name" "$lang" <<'PY'
 import plistlib,sys
 for i,path in enumerate(sys.argv[1:3]):
- d=dict(CFBundleIdentifier="local.hyq.FreedomPlan"+(".widget" if i else ""),CFBundleName=sys.argv[4],CFBundleDisplayName=sys.argv[4],CFBundleExecutable=["Freedom","FreedomWidget"][i],DTPlatformName="macosx",DTSDKName="macosx15.2",CFBundleVersion="9",CFBundleShortVersionString="3.4.0",CFBundlePackageType=["APPL","XPC!"][i],LSMinimumSystemVersion="15.0",CFBundleSupportedPlatforms=["MacOSX"],CFBundleDevelopmentRegion=sys.argv[5],CFBundleInfoDictionaryVersion="6.0")
+ d=dict(CFBundleIdentifier="local.hyq.FreedomPlan"+(".widget" if i else ""),CFBundleName=sys.argv[4],CFBundleDisplayName=sys.argv[4],CFBundleExecutable=["Freedom","FreedomWidget"][i],DTPlatformName="macosx",DTSDKName="macosx15.2",CFBundleVersion="10",CFBundleShortVersionString="3.4.1",CFBundlePackageType=["APPL","XPC!"][i],LSMinimumSystemVersion="15.0",CFBundleSupportedPlatforms=["MacOSX"],CFBundleDevelopmentRegion=sys.argv[5],CFBundleInfoDictionaryVersion="6.0")
  if i:d["NSExtension"]=dict(NSExtensionPointIdentifier="com.apple.widgetkit-extension")
  else:d["CFBundleURLTypes"]=[dict(CFBundleURLSchemes=["hyqfreedom"])]
  plistlib.dump(d,open(path+"/Contents/Info.plist","wb"))

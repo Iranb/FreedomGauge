@@ -13,7 +13,7 @@ func num(_ x: Double, _ places: Int = 0) -> String {
     .number.precision(.fractionLength(places)).locale(Locale(identifier: tr("en_US", "zh_CN"))))
 }
 func when(_ m: Int?, from start: Date = Date()) -> String {
-  guard let m else { return tr("Over 100 years", "100 年内未达") }
+  guard let m else { return tr("Not within 100y", "100 年内未达") }
   if m == 0 { return tr("Ready now", "已达到") }
   let cal = Calendar(identifier: .gregorian)
   let d = cal.date(byAdding: .month, value: m, to: start)!
@@ -22,7 +22,7 @@ func when(_ m: Int?, from start: Date = Date()) -> String {
     "\(cal.component(.year,from:d)) 年 \(cal.component(.month,from:d)) 月")
 }
 func remaining(_ months: Int?) -> String {
-  guard let months else { return tr("Over 100y", "百年内未达") }
+  guard let months else { return tr("Not within 100y", "100 年内未达") }
   if months == 0 { return tr("Ready now", "已达标") }
   let years = months >= 12 ? tr("\(months / 12)y", "\(months / 12)年") : ""
   let rest = months % 12 > 0 ? tr("\(months % 12)mo", "\(months % 12)个月") : ""
@@ -41,6 +41,7 @@ struct Plan: Codable {
   var example = true
   var date = Date()
   var total: Double { v[0] + v[1] }
+  var cashRunway: String { num(floor(v[0] / v[2] * 10) / 10, 1) }
   var months: Double { total / v[2] }
   var stop: Double { v[2] * 12 * v[4] }
   var reserve: Double { v[2] * v[5] }

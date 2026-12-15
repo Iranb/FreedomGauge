@@ -49,6 +49,7 @@ import WidgetKit
     desk.setContentSize(NSSize(width: 368, height: 206))
     drawCard()
     desk.orderFrontRegardless()
+    if Plan.read() == nil { showSettings() }
   }
   func drawCard() {
     let face = Face(
@@ -88,39 +89,32 @@ import WidgetKit
   func application(_ application: NSApplication, open urls: [URL]) { showSettings() }
 }
 struct Editor: View {
-  @State var feedback = ""
-  @State var status = ""
   @State var tab = 0
   @State var salaryMode = Plan.read().map { $0.salary != nil } ?? true
   @State var pay =
     Plan.read().map { $0.salary.map { num($0, 2).replacingOccurrences(of: ",", with: "") } ?? "" }
     ?? "18000"
 
-  func checkWidgets() {
-    status = tr(
-      "Use the eye to show or hide savings. Closing settings keeps the card visible.",
-      "桌面卡片已开启 · 点击眼睛切换存款显示，关闭设置可保留卡片")
-  }
   @State var values = (Plan.read() ?? Plan()).v.map {
     String($0).replacingOccurrences(of: "\\.0$", with: "", options: .regularExpression)
   }
   @State var message =
     Plan.read()?.example != false
-    ? tr("Sample plan in CNY · Edit and save to update the card", "人民币示例 · 修改后保存到桌面")
-    : tr("Local plan loaded", "已载入本机方案")
+    ? tr("Review the default amounts before saving your plan.", "请核对预填金额，再保存个人方案。")
+    : ""
   let labels = [
     tr("Cash savings", "可用现金存款"), tr("Liquid investments", "可快速变现的投资净值"),
     tr("Monthly spending", "每月实际支出"), tr("Monthly savings", "每月新增储蓄"),
-    tr("Years off work", "希望停工几年"), tr("Reserve in months", "备用金月数"),
-    tr("Stock picks %", "精选仓占比 %"), tr("Flexible funds %", "机动资金占比 %"),
+    tr("Years off work", "计划停工年数"), tr("Reserve in months", "备用金月数"),
+    tr("Individual stocks %", "精选仓占比 %"), tr("Flexible funds %", "机动资金占比 %"),
     tr("Reserve return %", "备用金年化 %"),
-    tr("Core return in CNY %", "人民币核心年化 %"), tr("Stock picks return %", "精选仓年化 %"),
+    tr("Core return in CNY %", "人民币核心年化 %"), tr("Individual stock return %", "精选仓年化 %"),
     tr("Flexible funds return %", "机动资金年化 %"), tr("Annual inflation %", "年通胀 %"),
     tr("Base withdrawal rate %", "持平提取率 %"), tr("AI subscriptions", "AI 订阅"),
     tr("Food and transport", "饮食和交通"), tr("Electronics", "电子产品月均"),
     tr("Other (housing, health, etc.)", "其他（住房、医保等）"),
-    tr("Monthly net income on break", "停工后每月净收入"), tr("USD share of core %", "核心仓中美元占比 %"),
-    tr("USD asset return %", "美元资产年化 %"), tr("Annual USD/CNY change %", "美元兑人民币年变动 %"),
+    tr("Monthly income after tax", "停工后每月净收入"), tr("USD share of core %", "核心仓中美元占比 %"),
+    tr("USD asset return %", "美元资产年化 %"), tr("USD/CNY change per year %", "美元兑人民币年变动 %"),
     tr("Retirement years", "退休模拟年数"),
   ]
   var plan: Plan? {
@@ -145,7 +139,7 @@ struct Editor: View {
       salary = income
       v[3] = income - v[2]
     }
-    return Plan(hidden: Freedom.shared.current.hidden, v: v, salary: salary, example: v == Plan().v)
+    return Plan(hidden: Freedom.shared.current.hidden, v: v, salary: salary, example: false)
   }
   func row(_ title: String, _ value: String) -> some View {
     HStack {
@@ -175,9 +169,11 @@ struct Editor: View {
         Text(when(m)).font(.title3.bold()).foregroundStyle(.teal)
       }
       ProgressView(value: min(1, p.total / amount)).tint(.teal)
-      row(tr("Target ¥", "目标 ¥") + num(amount), tr("Gap ¥", "还差 ¥") + num(max(0, amount - p.total)))
+      row(
+        tr("Target ¥", "目标 ¥") + num(amount),
+        tr("Shortfall ¥", "资金缺口 ¥") + num(max(0, amount - p.total)))
       if let m, m > 0 {
-        Text(tr("\(remaining(m)) of work left", "还需 \(m/12) 年 \(m%12) 个月")).font(.caption)
+        Text(tr("\(remaining(m)) to reach target", "还需工作 \(remaining(m))")).font(.caption)
           .foregroundStyle(.secondary)
       }
     }
@@ -200,21 +196,21 @@ struct Editor: View {
     VStack(alignment: .leading, spacing: 12) {
       HStack {
         VStack(alignment: .leading) {
-          Text(tr("Runway incl. investments (mo)", "含投资可停工 · 月"))
+          Text(tr("Total runway (months)", "现金与投资可用月数"))
           Text(num(p.months, 1)).font(.system(size: 34, weight: .bold, design: .rounded))
         }
         Spacer()
         VStack(alignment: .trailing) {
-          Text(tr("Cash only · ", "只用现金 ") + num(p.v[0] / p.v[2], 1) + tr(" mo", " 个月"))
+          Text(tr("Cash only · ", "只用现金 ") + p.cashRunway + tr(" mo", " 个月"))
           Text(tr("Assets ¥", "可用资产 ¥") + num(p.total)).bold()
         }
       }.padding(14).background(.teal.opacity(0.13), in: RoundedRectangle(cornerRadius: 14))
       target(tr("Break · ", "停工 ") + p.stopYears + tr(" yr", " 年"), p.stop, p.projection().stop, p)
-      target(tr("Partial independence with income", "半自由 · 保留收入"), p.half, p.halfTime, p)
-      target(tr("Base · Financial independence", "持平 · 首年门槛"), p.goal, p.projection().long, p)
+      target(tr("With ongoing income", "保留收入时的目标"), p.half, p.halfTime, p)
+      target(tr("Financial independence · Base", "财务自由 · 持平情景"), p.goal, p.projection().long, p)
       Divider()
       HStack {
-        Text(tr("Scenario", "社会情景 · 自由存款")).bold()
+        Text(tr("Scenario", "财务自由情景")).bold()
         Spacer()
         Text(tr("Initial withdrawal rate / Target / Estimated date", "首年提取率 / 目标 / 预计达标")).font(
           .caption
@@ -242,14 +238,14 @@ struct Editor: View {
   func allocation(_ p: Plan) -> some View {
     VStack(alignment: .leading, spacing: 12) {
       row(
-        tr("Allocation today", "今天按计划分配"),
+        tr("Allocation today", "当前资产分配"),
         tr("Reserve gap ¥", "备用金缺口 ¥") + num(max(0, p.reserve - p.total)))
       ForEach(0..<4) { i in
         HStack {
           Circle().fill([Color.teal, .blue, .orange, .purple][i]).frame(width: 8, height: 8)
           Text(
             [
-              tr("Emergency reserve", "备用金"), tr("Core", "核心仓"), tr("Stock picks", "精选仓"),
+              tr("Emergency reserve", "备用金"), tr("Core", "核心仓"), tr("Individual stocks", "精选仓"),
               tr("Flexible funds", "机动资金"),
             ][i])
           Spacer()
@@ -258,7 +254,7 @@ struct Editor: View {
         }
       }
       Text(
-        tr("If core and stock picks fall 50%, assets cover ", "若核心仓和精选仓立即跌 50%，可撑 ")
+        tr("If core and individual stocks fall 50%, assets cover ", "若核心仓和精选仓立即跌 50%，可维持 ")
           + num(p.stressed, 1) + tr(" months.", " 个月。")
       ).font(.callout).foregroundStyle(
         .orange)
@@ -267,7 +263,7 @@ struct Editor: View {
       row(
         tr("Real return excluding reserve", "扣除通胀后 · 不含备用金"),
         num((p.rate - p.v[12]) / (100 + p.v[12]) * 100, 2) + "%")
-      Text(tr("Compare core / stock picks / flexible funds", "配置对比 · 核心 / 精选 / 机动")).bold()
+      Text(tr("Compare core / individual stocks / flexible funds", "配置对比 · 核心 / 精选 / 机动")).bold()
       ForEach([[100.0, 0, 0], [80, 0, 20], [60, 10, 30]], id: \.self) { w in
         let alt = alternative(p, w)
         Button {
@@ -284,10 +280,10 @@ struct Editor: View {
       }
       Divider()
       Text(
-        tr("Withdrawals from the base target · ", "从完全自由门槛开始提款 · ") + num(p.v[22]) + tr(" yr", " 年")
+        tr("Withdrawals from the base target · ", "按持平目标模拟提款 · ") + num(p.v[22]) + tr(" yr", " 年")
       ).bold()
       row(tr("Base returns", "按基准回报"), p.duration(crash: false))
-      row(tr("50% stock loss at retirement", "退休即遇股票跌 50%"), p.duration(crash: true))
+      row(tr("50% stock loss at retirement", "退休时股价下跌 50%"), p.duration(crash: true))
       Text(
         tr(
           "Monthly spending stays constant in real terms. The stress test assumes a one-time loss followed by base returns. Both cases exclude earned income.",
@@ -318,11 +314,11 @@ struct Editor: View {
         VStack(alignment: .leading, spacing: 12) {
           if tab == 0 {
             section(tr("Assets in CNY", "现有资产 · 人民币"), 0..<2)
-            section(tr("Monthly spending averaged over the year", "每月支出 · 按全年金额分摊"), 14..<18)
+            section(tr("Average monthly spending", "每月支出 · 按全年金额分摊"), 14..<18)
             if let p = plan { budget(p) }
             Picker(tr("Monthly cash flow", "每月收支"), selection: $salaryMode) {
-              Text(tr("Take-home pay", "填到手工资")).tag(true)
-              Text(tr("Enter savings", "直接填结余")).tag(false)
+              Text(tr("Take-home pay", "按税后收入计算")).tag(true)
+              Text(tr("Enter savings", "直接输入结余")).tag(false)
             }.pickerStyle(.segmented).labelsHidden()
             if salaryMode {
               HStack {
@@ -333,14 +329,14 @@ struct Editor: View {
               }
               if let p = plan { row(tr("Monthly savings", "每月结余"), "¥" + num(p.v[3])) }
             } else {
-              section(tr("Monthly savings after expenses", "扣除支出后的月结余"), 3..<4)
+              section(tr("Savings after expenses", "扣除支出后的月结余"), 3..<4)
             }
             section(tr("Career break", "停工目标"), 4..<5)
-            section(tr("Partial independence · Ongoing income", "半自由 · 仅计持续收入"), 18..<19)
+            section(tr("Income during a break", "停工后的持续收入"), 18..<19)
             Text(
               tr(
                 "Full independence assumes no earned income. Count each asset only once.",
-                "完全自由按停工后零收入计算。现金与投资请勿重复填写。")
+                "财务自由目标假设停工后没有劳动收入。请勿重复计入现金和投资。")
             ).font(.caption).foregroundStyle(
               .secondary
             ).fixedSize(horizontal: false, vertical: true)
@@ -364,7 +360,7 @@ struct Editor: View {
           } else {
             Text(
               tr(
-                "Check the numbers. Retirement years must be a whole number from 1 to 100. USD share must be 0–100%. Spending, break length and withdrawal rate must be positive. Stock picks and flexible funds together cannot exceed 100%. Returns and inflation must be above −100% and at most 100%. Other amounts and months cannot be negative.",
+                "Check the numbers. Retirement years must be a whole number from 1 to 100. USD share must be 0–100%. Spending, break length and withdrawal rate must be positive. Individual stocks and flexible funds together cannot exceed 100%. Returns and inflation must be above −100% and at most 100%. Other amounts and months cannot be negative.",
                 "请填写有效数字。退休模拟年数为 1–100 的整数。美元占比为 0–100%。支出、停工年数和提取率必须大于零。精选与机动比例合计不超过 100%。年化与通胀需大于 −100% 且不超过 100%。其余金额与月数不能为负。"
               )
             )
@@ -382,7 +378,7 @@ struct Editor: View {
 
             Financial independence requires a separate reserve plus annual spending divided by the initial withdrawal rate. Partial independence uses only the spending gap after ongoing income. A withdrawal rate is not an investment return. Fixed returns cannot guarantee lifelong income.
 
-            Each month, set aside the reserve and rebalance the rest across diversified core funds, individual stock picks and flexible funds (cash or short bonds). The core takes the remaining share. Real monthly return = [(1 + nominal annual return) ÷ (1 + inflation)]^(1/12) − 1. Savings are added at month end in today’s money. Each goal assumes uninterrupted work for up to 100 years.
+            Each month, set aside the reserve and rebalance the rest across diversified core funds, individual stocks and flexible funds (cash or short bonds). The core takes the remaining share. Real monthly return = [(1 + nominal annual return) ÷ (1 + inflation)]^(1/12) − 1. Savings are added at month end in today’s money. Each goal assumes uninterrupted work for up to 100 years.
 
             Downside and upside use 5/6 and 7/6 of the base withdrawal rate and shift core returns by −2 and +2 percentage points. Downside also adds one point to inflation. Returns are deterministic. Save again when your balance changes to refresh the snapshot.
             """,
@@ -398,45 +394,31 @@ struct Editor: View {
           a.runModal()
         }
         Spacer()
-        Button(tr("Load sample", "恢复示例")) {
-          values = Plan().v.map { String($0) }
-          salaryMode = true
-          pay = "18000"
-        }
-        Button(
-          feedback.isEmpty
-            ? tr("Save and update widget", "保存并更新组件") : tr("✓ Saved · Refresh again", "✓ 已保存，再次刷新")
-        ) {
+        Button(tr("Save Plan", "保存方案")) {
           guard let p = plan else { return }
           do {
             try p.save()
             guard Plan.read()?.v == p.v else { throw CocoaError(.fileReadCorruptFile) }
             Freedom.shared.current = p
             Freedom.shared.drawCard()
-            feedback = p.date.formatted(date: .omitted, time: .standard)
-            message = tr("Saved locally at ", "已保存到本机 · ") + feedback
+            message = tr("Saved at ", "保存时间 ") + p.date.formatted(date: .omitted, time: .shortened)
             WidgetCenter.shared.reloadTimelines(ofKind: "FreedomPlan")
-            checkWidgets()
           } catch {
-            feedback = ""
             message = tr("Save failed · ", "保存失败 · ") + error.localizedDescription
           }
         }.disabled(plan == nil).buttonStyle(.borderedProminent)
       }
-      HStack {
-        if !feedback.isEmpty {
-          Label(tr("Saved at ", "本机已保存 ") + feedback, systemImage: "checkmark.circle.fill")
-            .foregroundStyle(.green)
-        }
-        Spacer()
-        Text(status).font(.callout)
-      }.frame(height: 20)
-    }.padding(20).frame(width: english ? 850 : 720, height: 744).onAppear { checkWidgets() }
+      Text(
+        tr(
+          "The desktop card updates immediately after saving. macOS controls when the widget refreshes.",
+          "保存后桌面卡片立即更新，系统小组件由 macOS 安排刷新。")
+      )
+      .font(.caption).foregroundStyle(.secondary).frame(maxWidth: .infinity, alignment: .leading)
+    }.padding(20).frame(width: english ? 850 : 720, height: 744)
       .onChange(
         of: values + [pay, String(salaryMode)]
       ) {
-        feedback = ""
-        message = tr("Unsaved changes", "试算中 · 尚未保存")
+        message = tr("Unsaved changes", "更改尚未保存")
       }
   }
 }

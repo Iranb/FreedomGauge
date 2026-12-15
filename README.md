@@ -11,8 +11,8 @@ A macOS desktop card and native widget that show how long your cash would last i
 ## Get started
 
 1. On an Apple silicon Mac running macOS 15 or later, unzip `FreedomGauge.zip`, move `FreedomGauge.app` to Applications and open it. The builds are ad hoc signed and have no Apple notarization. If macOS blocks the download, you can [build from source](#build-and-test).
-2. Click the sliders on the desktop card. Enter cash, liquid investments and spending. Choose **Take-home pay** to calculate monthly savings or **Enter savings** to enter the amount directly. Use **Allocation and retirement** to adjust returns, inflation, exchange rates and the withdrawal rate.
-3. Click **Save and update widget**. The desktop card updates immediately and stays visible when you close settings. Click the eye to hide or show your cash balance.
+2. Review the prefilled amounts on first launch. To reopen settings, click the sliders on the desktop card. Enter cash, liquid investments and spending. Choose **Take-home pay** to calculate monthly savings or **Enter savings** to enter the amount directly. Use **Allocation and retirement** to adjust returns, inflation, exchange rates and the withdrawal rate.
+3. Click **Save Plan**. The desktop card updates immediately and stays visible when you close settings. Click the eye to hide or show your cash balance.
 4. For the native widget, right-click the desktop, choose **Edit Widgets** and search for **FreedomGauge**. Click the widget to open settings. macOS controls its refresh schedule.
 
 To switch languages, quit the app and replace it with the other build. Keep only one installed. Both builds share your saved plan. The Chinese app and widget are called **自由刻度**.
@@ -31,7 +31,7 @@ The fictional example has ¥300,000 in cash, ¥18,000 in monthly take-home pay a
 
 The base case uses your inputs. Downside and upside multiply the withdrawal rate by 5/6 and 7/6 respectively and shift both CNY and USD core returns by −2 and +2 percentage points. Downside adds one percentage point to inflation. These are planning scenarios. Returns and inflation affect the timeline, while the withdrawal rate sets the target for a given budget and reserve.
 
-![Sample budget, career break, partial independence and projected dates for three scenarios](Screenshots/settings.png)
+![Monthly budget, career break, partial independence and projected dates for three scenarios](Screenshots/settings.png)
 
 ## China planning assumptions
 
@@ -39,7 +39,7 @@ The December 2026 defaults are editable. The app works offline.
 
 - The [National Bureau of Statistics](https://www.stats.gov.cn/sj/zxfbhjd/202612/t20261209_1966050.html) reported a 0.9% average year-on-year CPI increase for January–November 2026. The model assumes 2% annual cost growth for long-term planning, using the [2026 government work report](https://www.jsxf.gov.cn/xwzx/szyw/zyjs/art/2026/art_2309861227ed46c98b022e79abfce163.html) annual target as a reference. Actual inflation may differ.
 - Flexible funds use 1.1%, based on the 1.11% one-year [Chinese government bond yield](https://yield.chinabond.com.cn/cbweb-czb-web/czb/moreInfo?locale=cn_ZH&nameType=1) on December 11, 2026. The reserve assumes 0.5% for a mix of demand and short-term deposits. See [ICBC deposit rates](https://icbc.com.cn/icbc/个人金融/存款/活期存款/活期存款1.htm).
-- The model assumes 5% annual returns for both the core portfolio and individual stock picks, 0% annual USD/CNY change and a 3% base withdrawal rate. After reserving six months of spending, the default split is 80% core, 0% stock picks and 20% flexible funds.
+- The model assumes 5% annual returns for both the core portfolio and individual stocks, 0% annual USD/CNY change and a 3% base withdrawal rate. After reserving six months of spending, the default split is 80% core, 0% individual stocks and 20% flexible funds.
 
 ## Model and privacy
 

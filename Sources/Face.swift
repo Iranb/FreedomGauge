@@ -22,7 +22,6 @@ struct Face: View {
       HStack(spacing: 5) {
         Image(systemName: "hourglass").foregroundStyle(mint)
         Text(tr("FreedomGauge", "自由刻度")).font(compact ? .caption : .body).bold()
-        if p.example { Text(tr("Sample", "示例")).font(.caption2).foregroundStyle(mint) }
         Spacer(minLength: 0)
         if controls {
           Button(action: toggle) {
@@ -34,10 +33,10 @@ struct Face: View {
         }
       }.buttonStyle(.plain)
       let horizon = p.projection()
-      let cashMonths = num(floor(p.v[0] / p.v[2] * 10) / 10, 1)
+      let cashMonths = p.cashRunway
       if compact {
-        Text(tr("Cash · ", "能撑 ") + cashMonths + tr(" mo", " 个月")).foregroundStyle(mint).bold()
-        Text(tr("Work left for a \(p.stopYears)y break", "停工\(p.stopYears)年 · 还需工作")).font(
+        Text(tr("Cash · ", "现金可用 ") + cashMonths + tr(" mo", " 个月")).foregroundStyle(mint).bold()
+        Text(tr("Work until a \(p.stopYears)-year break", "停工\(p.stopYears)年 · 还需工作")).font(
           .caption2)
         Text(remaining(horizon.stop)).bold()
         if !hidden { Text("¥" + num(p.v[0])).font(.caption2) }
@@ -45,14 +44,14 @@ struct Face: View {
         Spacer(minLength: 0)
         HStack(spacing: 10) {
           VStack(alignment: .leading, spacing: 3) {
-            Text(tr("Cash runway today", "现在停工 · 现金能撑")).font(.caption)
+            Text(tr("Cash runway", "现在停工 · 现金可用时长")).font(.caption)
             Text(cashMonths + tr(" mo", " 个月")).font(
               .system(size: controls || large ? 23 : 19, weight: .bold, design: .rounded)
             ).foregroundStyle(mint)
           }.frame(maxWidth: .infinity, alignment: .leading)
           Rectangle().fill(.white.opacity(0.22)).frame(width: 1, height: 32)
           VStack(alignment: .leading, spacing: 3) {
-            Text(tr("Work left for a \(p.stopYears)y break", "停工\(p.stopYears)年 · 还需工作")).font(
+            Text(tr("Work until a \(p.stopYears)-year break", "停工\(p.stopYears)年 · 还需工作")).font(
               .caption)
             Text(remaining(horizon.stop)).font(
               .system(size: controls || large ? 22 : 18, weight: .bold, design: .rounded))
@@ -60,9 +59,9 @@ struct Face: View {
         }
         if controls || large {
           HStack {
-            Text(hidden ? tr("Savings hidden", "当前存款已隐藏") : tr("Cash ¥", "存款 ¥") + num(p.v[0]))
+            Text(hidden ? tr("Balance hidden", "当前存款已隐藏") : tr("Cash ¥", "存款 ¥") + num(p.v[0]))
             Spacer()
-            Text(tr("Break · ", "预计 ") + when(horizon.stop, from: p.date))
+            Text(tr("Break starts · ", "预计停工 · ") + when(horizon.stop, from: p.date))
           }.font(.caption).foregroundStyle(.white.opacity(0.75))
         } else if !hidden {
           Text(tr("Cash ¥", "存款 ¥") + num(p.v[0])).font(.caption2)
@@ -70,8 +69,10 @@ struct Face: View {
       }
       Rectangle().fill(.white.opacity(0.2)).frame(height: 1)
       if !compact {
-        Text(tr("Financial independence · Target and work left", "长期自由目标 · 还需工作")).font(.caption)
-          .foregroundStyle(.white.opacity(0.76))
+        Text(tr("Financial independence · Targets and time to reach them", "财务自由目标 · 剩余工作时间")).font(
+          .caption
+        )
+        .foregroundStyle(.white.opacity(0.76))
       }
       let layout =
         (compact || large)

@@ -28,3 +28,7 @@ precondition(remaining(12) == (english ? "1y" : "1年"))
 precondition(remaining(7) == (english ? "7mo" : "7个月"))
 precondition(demo.scenario(2).targetLabel == (english ? "¥3,488,600" : "348.86 万"))
 print(tr("Passed", "通过"))
+var fractional = demo
+fractional.v[0] = 309999
+precondition(fractional.cashRunway == "30.9")
+precondition(remaining(nil) == (english ? "Not within 100y" : "100 年内未达"))
