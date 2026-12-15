@@ -1,59 +1,65 @@
-# 自由刻度 · FreedomGauge
+# FreedomGauge
 
-一张 macOS 桌面卡片，回答三个问题。
+**English** · [简体中文](README.zh-CN.md)
 
-- 今天停工，现金能支付几个月的生活费？
-- 想停工几年，还要工作多久？
-- 在低迷、持平和上升三种情景下，要攒到多少才能靠资产覆盖开支？
+A macOS desktop card and native widget that show how long your cash would last if you stopped working today, how much longer to work before a planned break, and how much you’d need for financial independence. All amounts are in Chinese yuan (CNY).
 
-![桌面卡片展示可停工月数与三档目标](Screenshots/desktop.png)
+![Desktop card showing 30 months of cash and 8 years 3 months of work left before a ten-year break](Screenshots/desktop.png)
 
-## 三种情景如何计算
+[Download in English](https://github.com/Iranb/FreedomGauge/releases/latest/download/FreedomGauge.zip) · [下载中文版](https://github.com/Iranb/FreedomGauge/releases/latest/download/FreedomGauge-zh.zip) · [Release notes](https://github.com/Iranb/FreedomGauge/releases/latest)
 
-用一个虚构账户举例。存款 30 万元，每月到手 1.8 万元，花费 1 万元，单独保留 6 万元备用金，持平情景首年提取率为 3%。下表按今天的人民币购买力计算。
+## Get started
 
-| 情景 | 首年提取率 | 自由存款目标 | 核心仓年化 | 通胀 |
+1. On an Apple silicon Mac running macOS 15 or later, unzip `FreedomGauge.zip`, move `FreedomGauge.app` to Applications and open it. The builds are ad hoc signed and have no Apple notarization. If macOS blocks the download, you can [build from source](#build-and-test).
+2. Click the sliders on the desktop card. Enter cash, liquid investments and spending. Choose **Take-home pay** to calculate monthly savings or **Enter savings** to enter the amount directly. Use **Allocation and retirement** to adjust returns, inflation, exchange rates and the withdrawal rate.
+3. Click **Save and update widget**. The desktop card updates immediately and stays visible when you close settings. Click the eye to hide or show your cash balance.
+4. For the native widget, right-click the desktop, choose **Edit Widgets** and search for **FreedomGauge**. Click the widget to open settings. macOS controls its refresh schedule.
+
+To switch languages, quit the app and replace it with the other build. Keep only one installed. Both builds share your saved plan. The Chinese app and widget are called **自由刻度**.
+
+## Read the estimates
+
+The fictional example has ¥300,000 in cash, ¥18,000 in monthly take-home pay and ¥10,000 in monthly expenses. That gives **30 months of cash today**. With ¥8,000 saved each month, the model estimates **8 years and 3 months of work** to fund a ten-year break. The long-term targets below include a separate ¥60,000 emergency reserve.
+
+| Scenario | Initial withdrawal rate | Independence target | Annual core return | Inflation |
 |---|---:|---:|---:|---:|
-| 低迷 | 2.5% | 486 万 | 3% | 3% |
-| 持平 | 3% | 406 万 | 5% | 2% |
-| 上升 | 3.5% | 348.86 万 | 7% | 2% |
+| Downside | 2.5% | ¥4,860,000 | 3% | 3% |
+| Base | 3% | ¥4,060,000 | 5% | 2% |
+| Upside | 3.5% | ¥3,488,600 | 7% | 2% |
 
-**目标存款 = 备用金 + 年支出 ÷ 首年提取率**。桌面按万元显示时，向上取整至百元。停工月数只计算现金，向下保留一位小数。设置页另列包含可变现投资的月数。
+**Independence target = emergency reserve + annual spending ÷ initial withdrawal rate.** The card rounds targets of ¥10,000 or more up to the next ¥100 and rounds cash runway down to a tenth of a month. Settings also show runway including liquid investments.
 
-持平采用设置中的参数。低迷和上升的提取率分别取持平的 5/6 和 7/6。两个情景的人民币及美元核心仓年化假设分别下调和上调 2 个百分点，低迷时通胀再增加 1 个百分点。三档是可比较的试算假设，没有接入实时经济指标。首年提取率决定目标金额，收益率和通胀影响到达目标的时间。
+The base case uses your inputs. Downside and upside multiply the withdrawal rate by 5/6 and 7/6 respectively and shift both CNY and USD core returns by −2 and +2 percentage points. Downside adds one percentage point to inflation. These are planning scenarios. Returns and inflation affect the timeline, while the withdrawal rate sets the target for a given budget and reserve.
 
-![示例收支、半自由与三种情景的达标时间](Screenshots/settings.png)
+![Sample budget, career break, partial independence and projected dates for three scenarios](Screenshots/settings.png)
 
-## 中国市场参考值
+## China planning assumptions
 
-默认参数于 2026 年 12 月校准，全部可以手动调整，应用不自动联网。
+The December 2026 defaults are editable. The app works offline.
 
-- [国家统计局](https://www.stats.gov.cn/sj/zxfbhjd/202612/t20261209_1966050.html)公布的 2026 年 1–11 月 CPI 平均涨幅为 0.9%。长期测算以 2% 作为生活成本增速假设，参考[2026 年政府工作报告](https://www.jsxf.gov.cn/xwzx/szyw/zyjs/art/2026/art_2309861227ed46c98b022e79abfce163.html)的年度目标，未来可能偏离。
-- [财政部中国国债收益率曲线](https://yield.chinabond.com.cn/cbweb-czb-web/czb/moreInfo?locale=cn_ZH&nameType=1)在 2026 年 12 月 11 日的一年期收益率为 1.11%，机动资金采用 1.1%。备用金按活期与短存款混合持有估算为 0.5%，可参考[工商银行挂牌利率](https://icbc.com.cn/icbc/个人金融/存款/活期存款/活期存款1.htm)。
-- 核心仓和精选仓年化 5%、汇率年变动 0%、持平提取率 3% 均为规划假设。默认先留六个月备用金，余款 80% 核心、20% 机动、0% 精选。未假设个股有额外收益。
+- The [National Bureau of Statistics](https://www.stats.gov.cn/sj/zxfbhjd/202612/t20261209_1966050.html) reported a 0.9% average year-on-year CPI increase for January–November 2026. The model assumes 2% annual cost growth for long-term planning, using the [2026 government work report](https://www.jsxf.gov.cn/xwzx/szyw/zyjs/art/2026/art_2309861227ed46c98b022e79abfce163.html) annual target as a reference. Actual inflation may differ.
+- Flexible funds use 1.1%, based on the 1.11% one-year [Chinese government bond yield](https://yield.chinabond.com.cn/cbweb-czb-web/czb/moreInfo?locale=cn_ZH&nameType=1) on December 11, 2026. The reserve assumes 0.5% for a mix of demand and short-term deposits. See [ICBC deposit rates](https://icbc.com.cn/icbc/个人金融/存款/活期存款/活期存款1.htm).
+- The model assumes 5% annual returns for both the core portfolio and individual stock picks, 0% annual USD/CNY change and a 3% base withdrawal rate. After reserving six months of spending, the default split is 80% core, 0% stock picks and 20% flexible funds.
 
-## 使用
+## Model and privacy
 
-1. 在 Apple Silicon Mac 上解压 [最新发布包](https://github.com/Iranb/FreedomGauge/releases/latest)，把「自由刻度.app」移入应用程序目录并打开。支持 macOS 15 及以上。发布包使用本地签名，未经 Apple 公证。若系统阻止运行，可用下方命令从源码构建。
-2. 点击卡片右上角的滑杆，填写现金、投资和每月支出。选择「填到手工资」自动计算结余，或选择「直接填结余」。已有方案沿用原先的结余。切换到第二页可调整分配比例、通胀、提取率和汇率。
-3. 保存后桌面卡片立即更新。关闭设置窗口可保留卡片。点击眼睛切换存款可见性。也可右键桌面，在「编辑小组件」中搜索「自由刻度」添加原生 Widget，系统决定刷新时间。
+- Each month the model funds the reserve first, then rebalances the rest. Enter nominal annual returns after taxes and fees. For USD assets, it multiplies the asset and exchange-rate growth factors. Real monthly return is `((1 + nominal annual return) / (1 + inflation))^(1/12) - 1`.
+- A break costs annual spending times years off, assuming zero real return during the break. Partial independence covers the spending gap after ongoing income. Full independence assumes no earned income.
+- Projections start from cash plus liquid investments and add savings at month end in today’s purchasing power. Each goal is simulated independently for up to 100 years. The retirement test starts at the base target and compares steady returns with a 50% stock loss at retirement. Fixed returns cannot capture market volatility or guarantee lifelong income.
+- The widget shows a snapshot from the last save. Update balances manually. The small widget shows time to a break and three targets. Medium and large widgets also show time to each target.
+- Your plan stays in `~/Library/Application Support/local.hyq.FreedomPlan/plan.json`. The app never connects to banks or uploads your data. Hiding savings masks the balance on the card and widget. The file remains unencrypted, and someone who knows monthly spending can estimate the balance from runway.
 
-## 模型与隐私
+## Build and test
 
-- 每月先留备用金，余款按核心、精选和机动比例分配。名义年化按扣除税费后的金额填写。美元部分先按资产和汇率的增长因子相乘折成人民币。实际月回报为 `((1 + 名义年化) / (1 + 通胀))^(1/12) - 1`。
-- 停工目标为年支出乘以计划停工年数，按停工期间零实际收益估算。还需工作的时间从保存当月算起，使用现金和可变现投资，不会自动推算余额。小号组件显示停工倒计时及三档金额，中号和大号也列出各档所需时间。
-- 月末按固定购买力追加储蓄，最多模拟 100 年。停工、半自由、三档自由目标分别测算。退休压力测试从持平门槛开始，比较固定回报和退休之初股票跌去一半的情况。
-- 固定回报无法覆盖真实波动。达到首年门槛不保证终身可持续。示例仅用于说明计算方法。
-- 数据保存在本机 `~/Library/Application Support/local.hyq.FreedomPlan/plan.json`。应用不连接银行或上传数据。隐藏开关只遮住卡片上的余额，不加密文件。已知月开支时，仍可能由停工月数推算余额。
-
-## 构建与测试
-
-需要 Xcode、Swift 和 Python 3。在仓库根目录运行以下命令。构建会生成本地签名的 FreedomGauge.zip。
+With Xcode, Swift and Python 3 installed, run these commands from the repository root.
 
 ```sh
-bash build.sh
+bash build.sh                 # FreedomGauge.zip (English)
+bash build.sh zh              # FreedomGauge-zh.zip (Simplified Chinese)
 swiftc Sources/Model.swift Tests/main.swift -o /tmp/FreedomGaugeTests
 /tmp/FreedomGaugeTests
+swiftc -D CHINESE Sources/Model.swift Tests/main.swift -o /tmp/FreedomGaugeTestsZH
+/tmp/FreedomGaugeTestsZH
 ```
 
 [MIT License](LICENSE)

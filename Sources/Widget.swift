@@ -28,7 +28,11 @@ struct Card: View {
 @main struct FreedomWidget: Widget {
   var body: some WidgetConfiguration {
     StaticConfiguration(kind: "FreedomPlan", provider: Source()) { Card(p: $0.p) }
-      .configurationDisplayName("自由刻度").description("查看停工月数与长期目标，点击调整存款和配置。").supportedFamilies([
+      .configurationDisplayName(tr("FreedomGauge", "自由刻度")).description(
+        tr(
+          "See how long your cash lasts and how much longer to work. Click to edit your plan.",
+          "查看停工月数与长期目标，点击调整存款和配置。")
+      ).supportedFamilies([
         .systemSmall, .systemMedium, .systemLarge,
       ]).containerBackgroundRemovable(false)
   }
